@@ -1,6 +1,6 @@
 module github.com/red-hat-storage/ocs-operator/v4
 
-go 1.20
+go 1.20.12
 
 require (
 	github.com/RHsyseng/operator-utils v1.4.13
