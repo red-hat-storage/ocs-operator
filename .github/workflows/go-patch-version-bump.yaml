@@ -7,7 +7,7 @@
 #                               PRs are opened with GITHUB_TOKEN on this repo not the PAT.
 #
 # Behavior:
-#   For each branch, read Go from the brew DS builder image. If newer than the
+#   For each branch, read Go from the DS builder image. If newer than the
 #   branch go.mod, push a bump branch to odf-bot/ocs-operator and open/update a
 #   PR from that fork into this repo. Head branch is stable per target
 #   (chore/bump-go-<branch>) so re-runs force-push and update any existing open
@@ -38,24 +38,24 @@ jobs:
       matrix:
         include:
           - branch: main
-            brew_tag: rhel_9_golang_1.26
+            image_tag: golang-builder-v1.26-rhel9
           - branch: release-5.0
-            brew_tag: rhel_9_golang_1.26
+            image_tag: golang-builder-v1.26-rhel9
           - branch: release-4.22
-            brew_tag: rhel_9_golang_1.25
+            image_tag: golang-builder-v1.25-rhel9
           - branch: release-4.21
-            brew_tag: rhel_9_golang_1.24
+            image_tag: golang-builder-v1.24-rhel9
           - branch: release-4.20
-            brew_tag: rhel_9_golang_1.24
+            image_tag: golang-builder-v1.24-rhel9
           - branch: release-4.19
-            brew_tag: rhel_9_golang_1.23
+            image_tag: golang-builder-v1.23-rhel9
           - branch: release-4.18
-            brew_tag: rhel_9_golang_1.22
+            image_tag: golang-builder-v1.22-rhel9
     defaults:
       run:
         working-directory: work
     env:
-      RH_BUILDER_IMAGE: brew.registry.redhat.io/rh-osbs/openshift-golang-builder:${{ matrix.brew_tag }}
+      RH_BUILDER_IMAGE: registry.redhat.io/openshift/golang-builder:${{ matrix.image_tag }}
       TARGET_BRANCH: ${{ matrix.branch }}
       # Repo that receives the PR (this workflow's repo).
       UPSTREAM_REPO: ${{ github.repository }}
@@ -70,7 +70,7 @@ jobs:
           REDHAT_REGISTRY_PASSWORD: ${{ secrets.REDHAT_REGISTRY_PASSWORD }}
         run: |
           set -euo pipefail
-          echo "${REDHAT_REGISTRY_PASSWORD}" | skopeo login brew.registry.redhat.io \
+          echo "${REDHAT_REGISTRY_PASSWORD}" | skopeo login registry.redhat.io \
             --username "${REDHAT_REGISTRY_USER}" --password-stdin
 
       - name: Probe builder image Go version
