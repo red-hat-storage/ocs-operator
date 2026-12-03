@@ -63,13 +63,21 @@ func (r *ReportStatusRequest) SetClientID(clientID string) ifaces.StorageClientI
 }
 
 func (r *ReportStatusRequest) SetCephFsPVCount(count uint32) ifaces.StorageClientStatus {
-	r.CephFsPVCount = count
+	r.CephFsPVCount = &count
 	return r
 }
 
+func (r *ReportStatusRequest) HasCephFsPVCount() bool {
+	return r.CephFsPVCount != nil
+}
+
 func (r *ReportStatusRequest) SetCephFsVolumeSnapshotContentCount(count uint32) ifaces.StorageClientStatus {
-	r.CephFsVolumeSnapshotContentCount = count
+	r.CephFsVolumeSnapshotContentCount = &count
 	return r
+}
+
+func (r *ReportStatusRequest) HasCephFsVolumeSnapshotContentCount() bool {
+	return r.CephFsVolumeSnapshotContentCount != nil
 }
 
 // ensure OnboardConsumerRequest satisfies StorageClientOnboarding interface
