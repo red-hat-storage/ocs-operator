@@ -19,6 +19,7 @@ COPY . .
 ARG LDFLAGS
 
 RUN --mount=type=cache,target=/go/pkg/mod \
+    --mount=type=cache,target=/root/.cache/go-build \
     go build -ldflags "$LDFLAGS" -tags netgo,osusergo -o ocs-operator cmd/main.go && \
     go build -ldflags "$LDFLAGS" -tags netgo,osusergo -o provider-api services/provider/main.go && \
     go build -tags netgo,osusergo -o onboarding-validation-keys-gen onboarding-validation-keys-generator/main.go
