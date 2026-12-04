@@ -28,7 +28,8 @@ METRICS_DEVEL_IMAGE = ocs-metrics-exporter:devel
 	unit-test \
 	deps-update \
 	containerized-metrics-build \
-	containerized-metrics-test
+	containerized-metrics-test \
+	deploy-ocs
 
 deps-update:
 	set -e
@@ -187,3 +188,7 @@ export KUSTOMIZE
 install: operator-sdk
 	@echo "Installing operators"
 	hack/install-ocs-operator.sh
+
+deploy-ocs: operator-sdk
+	@echo "Deploying OCS using mt"
+	hack/deploy-ocs.sh
