@@ -18,6 +18,12 @@ const (
 func RegisterExporterMuxHandlers(mux *http.ServeMux, exporterRegistry *prometheus.Registry, opts promhttp.HandlerOpts) {
 	metricsHandler := promhttp.HandlerFor(exporterRegistry, opts)
 	mux.Handle(metricsPath, metricsHandler)
+
+	// Add healthzPath handler so the kube-rbac-proxy-self sidecar can
+	// probe this port without needing to pass through authentication.
+	mux.HandleFunc(healthzPath, func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	})
 }
 
 // RegisterRBDMirrorMuxHandlers registers handlers needed to serve RBD mirror metrics
