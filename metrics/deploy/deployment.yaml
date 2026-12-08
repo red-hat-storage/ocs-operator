@@ -48,8 +48,21 @@ spec:
           - --tls-private-key-file=/etc/tls/private/tls.key
           - --tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
           - '--config-file=/etc/kube-rbac-policy/config.yaml'
+          - '--ignore-paths=/healthz'
           - '--logtostderr=true'
           - '--v=10'
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: https-main
+            scheme: HTTPS
+          initialDelaySeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: https-main
+            scheme: HTTPS
+          initialDelaySeconds: 15
         volumeMounts:
         - mountPath: /etc/tls/private
           name: ocs-metrics-exporter-tls
@@ -82,8 +95,21 @@ spec:
           - --tls-private-key-file=/etc/tls/private/tls.key
           - --tls-cipher-suites=TLS_ECDHE_RSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256,TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_ECDSA_WITH_AES_256_GCM_SHA384,TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305,TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305
           - '--config-file=/etc/kube-rbac-policy/config.yaml'
+          - '--ignore-paths=/healthz'
           - '--logtostderr=true'
           - '--v=10'
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: https-self
+            scheme: HTTPS
+          initialDelaySeconds: 15
+        readinessProbe:
+          httpGet:
+            path: /healthz
+            port: https-self
+            scheme: HTTPS
+          initialDelaySeconds: 15
         volumeMounts:
         - mountPath: /etc/tls/private
           name: ocs-metrics-exporter-tls
