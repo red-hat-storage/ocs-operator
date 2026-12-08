@@ -299,6 +299,14 @@ type ManageCephFilesystems struct {
 	// +kubebuilder:validation:XValidation:message="defaultStorageClassDataPoolName is immutable",rule="self == oldSelf"
 	// +optional
 	DefaultStorageClassDataPoolName string `json:"defaultStorageClassDataPoolName,omitempty"`
+	// CacheMemoryLimitFactor is the factor applied to the MDS memory limit to determine the MDS cache memory limit.
+	// MDS cache memory limit should be set to 50-60% of RAM reserved for the MDS container.
+	// MDS uses approximately 125% of the value of mds_cache_memory_limit in RAM.
+	// This factor is applied when the MDS resources.limits.memory is set.
+	// +kubebuilder:validation:Minimum=0.0
+	// +kubebuilder:validation:Maximum=1.0
+	// +optional
+	CacheMemoryLimitFactor *float64 `json:"cacheMemoryLimitFactor,omitempty"`
 }
 
 // ManageCephObjectStores defines how to reconcile CephObjectStores

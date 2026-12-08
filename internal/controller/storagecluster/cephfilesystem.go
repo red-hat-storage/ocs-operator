@@ -48,6 +48,7 @@ func (r *StorageClusterReconciler) newCephFilesystemInstances(initStorageCluster
 				Annotations: map[string]string{
 					secv1.RequiredSCCAnnotation: util.RookCephSccName,
 				},
+				CacheMemoryLimitFactor: initStorageCluster.Spec.ManagedResources.CephFilesystems.CacheMemoryLimitFactor,
 			},
 		},
 	}

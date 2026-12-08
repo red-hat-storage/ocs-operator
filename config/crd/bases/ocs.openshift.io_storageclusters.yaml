@@ -2077,6 +2077,15 @@ spec:
                               x-kubernetes-preserve-unknown-fields: true
                           type: object
                         type: array
+                      cacheMemoryLimitFactor:
+                        description: |-
+                          CacheMemoryLimitFactor is the factor applied to the MDS memory limit to determine the MDS cache memory limit.
+                          MDS cache memory limit should be set to 50-60% of RAM reserved for the MDS container.
+                          MDS uses approximately 125% of the value of mds_cache_memory_limit in RAM.
+                          This factor is applied when the MDS resources.limits.memory is set.
+                        maximum: 1
+                        minimum: 0
+                        type: number
                       dataPoolSpec:
                         description: DataPoolSpec specifies the pool specification
                           for the default cephfs data pool

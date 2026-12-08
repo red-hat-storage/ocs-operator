@@ -90,6 +90,41 @@ func TestGetActiveMetadataServers(t *testing.T) {
 
 }
 
+func TestCephFileSystemCacheMemoryLimitFactor(t *testing.T) {
+	var cases = []struct {
+		label          string
+		sc             *api.StorageCluster
+		expectedFactor *float64
+	}{
+		{
+			label:          "CacheMemoryLimitFactor is not set on the StorageCluster CR Spec",
+			sc:             &api.StorageCluster{},
+			expectedFactor: nil,
+		},
+		{
+			label: "CacheMemoryLimitFactor is set on the StorageCluster CR Spec",
+			sc: &api.StorageCluster{
+				Spec: api.StorageClusterSpec{
+					ManagedResources: api.ManagedResourcesSpec{
+						CephFilesystems: api.ManageCephFilesystems{
+							CacheMemoryLimitFactor: ptr.To(0.6),
+						},
+					},
+				},
+			},
+			expectedFactor: ptr.To(0.6),
+		},
+	}
+
+	for _, c := range cases {
+		t.Logf("Case: %s\n", c.label)
+		_, reconciler, _, _ := initStorageClusterResourceCreateUpdateTest(t, nil, nil)
+		filesystem, err := reconciler.newCephFilesystemInstances(c.sc)
+		assert.NoError(t, err)
+		assert.Equal(t, c.expectedFactor, filesystem[0].Spec.MetadataServer.CacheMemoryLimitFactor)
+	}
+}
+
 func TestCephFileSystemDataPools(t *testing.T) {
 	mocksc := &api.StorageCluster{}
 	mockStorageCluster.DeepCopyInto(mocksc)
