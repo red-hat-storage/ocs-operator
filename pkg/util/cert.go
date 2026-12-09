@@ -33,7 +33,7 @@ func CertNeedsRenewal(secret *corev1.Secret, renewalWindow time.Duration) bool {
 
 // GetSelfSignedCert generates a self-signed CA certificate and private key.
 func GetSelfSignedCert(cn string, keyUsage x509.KeyUsage, extKeyUsage []x509.ExtKeyUsage) (keyPEM, certPEM []byte, err error) {
-	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	priv, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to generate private key: %v", err)
 	}
