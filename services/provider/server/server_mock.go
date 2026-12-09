@@ -27,7 +27,7 @@ import (
 func GenerateSelfSignedCert(t *testing.T) tls.Certificate {
 	t.Helper()
 
-	priv, err := ecdsa.GenerateKey(elliptic.P256(), rand.Reader)
+	priv, err := ecdsa.GenerateKey(elliptic.P384(), rand.Reader)
 	require.NoError(t, err)
 
 	notBefore := time.Now()
