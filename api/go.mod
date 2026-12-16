@@ -8,7 +8,7 @@ replace (
 )
 
 require (
-	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261216141755-71ba9d3712d7
+	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261217165058-d3f081281e7f
 	github.com/openshift/api v0.0.0-20261215204011-22fdc63c3a3e
 	github.com/openshift/custom-resource-status v1.1.3-0.20220503160415-f2fdb4999d87
 	github.com/rook/rook/pkg/apis v0.0.0-20260922143425-eabbfb817a33
