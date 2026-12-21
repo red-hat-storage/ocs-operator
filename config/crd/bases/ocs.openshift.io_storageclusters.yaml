@@ -860,6 +860,22 @@ spec:
                                 - 1Mi
                                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                 x-kubernetes-int-or-string: true
+                              technique:
+                                description: |-
+                                  The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                  If absent, the technique of the cluster's default erasure code profile is used.
+                                  Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                  Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                enum:
+                                - reed_sol_van
+                                - cauchy
+                                - reed_sol_r6_op
+                                - cauchy_orig
+                                - cauchy_good
+                                - liberation
+                                - blaum_roth
+                                - liber8tion
+                                type: string
                             required:
                             - codingChunks
                             - dataChunks
@@ -1185,8 +1201,12 @@ spec:
                                   type: boolean
                                 probe:
                                   description: |-
-                                    Probe describes a health check to be performed against a container to determine whether it is
-                                    alive or ready to receive traffic.
+                                    Probe overrides the timing and thresholds of the probe Rook configures for the daemon. Only
+                                    initialDelaySeconds, periodSeconds, timeoutSeconds, successThreshold, failureThreshold and
+                                    terminationGracePeriodSeconds are used, subject to Kubernetes' rules for each probe type. The
+                                    check itself is always the one Rook generates for the daemon, and any exec, httpGet, tcpSocket
+                                    or grpc handler set here is ignored. If Rook has no check to run for this probe, these
+                                    settings are ignored.
                                   properties:
                                     exec:
                                       description: Exec specifies a command to execute
@@ -1390,8 +1410,12 @@ spec:
                                   type: boolean
                                 probe:
                                   description: |-
-                                    Probe describes a health check to be performed against a container to determine whether it is
-                                    alive or ready to receive traffic.
+                                    Probe overrides the timing and thresholds of the probe Rook configures for the daemon. Only
+                                    initialDelaySeconds, periodSeconds, timeoutSeconds, successThreshold, failureThreshold and
+                                    terminationGracePeriodSeconds are used, subject to Kubernetes' rules for each probe type. The
+                                    check itself is always the one Rook generates for the daemon, and any exec, httpGet, tcpSocket
+                                    or grpc handler set here is ignored. If Rook has no check to run for this probe, these
+                                    settings are ignored.
                                   properties:
                                     exec:
                                       description: Exec specifies a command to execute
@@ -1609,7 +1633,7 @@ spec:
                                   enum:
                                   - aes
                                   - aes256k
-                                  maxLength: 7
+                                  maxLength: 8
                                   minLength: 3
                                   type: string
                                 maxItems: 2
@@ -1668,7 +1692,7 @@ spec:
                                     enum:
                                     - aes
                                     - aes256k
-                                    maxLength: 7
+                                    maxLength: 8
                                     minLength: 3
                                     type: string
                                 type: object
@@ -1715,7 +1739,7 @@ spec:
                                     enum:
                                     - aes
                                     - aes256k
-                                    maxLength: 7
+                                    maxLength: 8
                                     minLength: 3
                                     type: string
                                 type: object
@@ -1764,7 +1788,7 @@ spec:
                                     enum:
                                     - aes
                                     - aes256k
-                                    maxLength: 7
+                                    maxLength: 8
                                     minLength: 3
                                     type: string
                                 type: object
@@ -1909,6 +1933,22 @@ spec:
                                   - 1Mi
                                   pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                   x-kubernetes-int-or-string: true
+                                technique:
+                                  description: |-
+                                    The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                    If absent, the technique of the cluster's default erasure code profile is used.
+                                    Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                    Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                  enum:
+                                  - reed_sol_van
+                                  - cauchy
+                                  - reed_sol_r6_op
+                                  - cauchy_orig
+                                  - cauchy_good
+                                  - liberation
+                                  - blaum_roth
+                                  - liber8tion
+                                  type: string
                               required:
                               - codingChunks
                               - dataChunks
@@ -2181,6 +2221,22 @@ spec:
                                 - 1Mi
                                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                 x-kubernetes-int-or-string: true
+                              technique:
+                                description: |-
+                                  The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                  If absent, the technique of the cluster's default erasure code profile is used.
+                                  Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                  Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                enum:
+                                - reed_sol_van
+                                - cauchy
+                                - reed_sol_r6_op
+                                - cauchy_orig
+                                - cauchy_good
+                                - liberation
+                                - blaum_roth
+                                - liber8tion
+                                type: string
                             required:
                             - codingChunks
                             - dataChunks
@@ -2449,6 +2505,22 @@ spec:
                                 - 1Mi
                                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                 x-kubernetes-int-or-string: true
+                              technique:
+                                description: |-
+                                  The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                  If absent, the technique of the cluster's default erasure code profile is used.
+                                  Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                  Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                enum:
+                                - reed_sol_van
+                                - cauchy
+                                - reed_sol_r6_op
+                                - cauchy_orig
+                                - cauchy_good
+                                - liberation
+                                - blaum_roth
+                                - liber8tion
+                                type: string
                             required:
                             - codingChunks
                             - dataChunks
@@ -3294,6 +3366,22 @@ spec:
                                 - 1Mi
                                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                 x-kubernetes-int-or-string: true
+                              technique:
+                                description: |-
+                                  The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                  If absent, the technique of the cluster's default erasure code profile is used.
+                                  Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                  Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                enum:
+                                - reed_sol_van
+                                - cauchy
+                                - reed_sol_r6_op
+                                - cauchy_orig
+                                - cauchy_good
+                                - liberation
+                                - blaum_roth
+                                - liber8tion
+                                type: string
                             required:
                             - codingChunks
                             - dataChunks
@@ -3596,6 +3684,22 @@ spec:
                                 - 1Mi
                                 pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                                 x-kubernetes-int-or-string: true
+                              technique:
+                                description: |-
+                                  The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                                  If absent, the technique of the cluster's default erasure code profile is used.
+                                  Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                                  Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                                enum:
+                                - reed_sol_van
+                                - cauchy
+                                - reed_sol_r6_op
+                                - cauchy_orig
+                                - cauchy_good
+                                - liberation
+                                - blaum_roth
+                                - liber8tion
+                                type: string
                             required:
                             - codingChunks
                             - dataChunks
@@ -4855,6 +4959,22 @@ spec:
                             - 1Mi
                             pattern: ^(\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))(([KMGTPE]i)|[numkMGTPE]|([eE](\+|-)?(([0-9]+(\.[0-9]*)?)|(\.[0-9]+))))?$
                             x-kubernetes-int-or-string: true
+                          technique:
+                            description: |-
+                              The erasure code technique. isa supports reed_sol_van and cauchy; jerasure supports the rest.
+                              If absent, the technique of the cluster's default erasure code profile is used.
+                              Ceph can't change the technique of an existing pool, so choose it when you create the pool.
+                              Changing it later leaves the pool as it is, and Rook reports an error until it's changed back.
+                            enum:
+                            - reed_sol_van
+                            - cauchy
+                            - reed_sol_r6_op
+                            - cauchy_orig
+                            - cauchy_good
+                            - liberation
+                            - blaum_roth
+                            - liber8tion
+                            type: string
                         required:
                         - codingChunks
                         - dataChunks
