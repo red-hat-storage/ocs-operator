@@ -27,9 +27,11 @@ type StorageClientStatus interface {
 	SetStorageQuotaUtilizationRatio(float64) StorageClientStatus
 
 	GetCephFsPVCount() uint32
+	HasCephFsPVCount() bool
 	SetCephFsPVCount(uint32) StorageClientStatus
 
 	GetCephFsVolumeSnapshotContentCount() uint32
+	HasCephFsVolumeSnapshotContentCount() bool
 	SetCephFsVolumeSnapshotContentCount(uint32) StorageClientStatus
 }
 

@@ -181,13 +181,23 @@ func (c *StorageConsumerCollector) collectStorageConsumersMetadata(storageConsum
 				prometheus.GaugeValue, storageConsumer.Status.Client.StorageQuotaUtilizationRatio,
 				storageConsumer.Status.Client.Name, storageConsumer.Status.Client.ClusterName)
 
-			ch <- prometheus.MustNewConstMetric(c.CephFsPvCount,
-				prometheus.GaugeValue, float64(storageConsumer.Status.Client.CephFsPvCount),
-				storageConsumer.Status.Client.Name, storageConsumer.Name)
+			if storageConsumer.Status.Client.CephFsPvCount != nil {
+				ch <- prometheus.MustNewConstMetric(c.CephFsPvCount,
+					prometheus.GaugeValue, float64(*storageConsumer.Status.Client.CephFsPvCount),
+					storageConsumer.Status.Client.Name, storageConsumer.Name)
+			} else {
+				klog.Errorf("StorageConsumer %q client %q has not reported a CephFS PV count yet, skipping metric",
+					storageConsumer.Name, storageConsumer.Status.Client.Name)
+			}
 
-			ch <- prometheus.MustNewConstMetric(c.CephFsVolumeSnapshotContentCount,
-				prometheus.GaugeValue, float64(storageConsumer.Status.Client.CephFsVolumeSnapshotContentCount),
-				storageConsumer.Status.Client.Name, storageConsumer.Name)
+			if storageConsumer.Status.Client.CephFsVolumeSnapshotContentCount != nil {
+				ch <- prometheus.MustNewConstMetric(c.CephFsVolumeSnapshotContentCount,
+					prometheus.GaugeValue, float64(*storageConsumer.Status.Client.CephFsVolumeSnapshotContentCount),
+					storageConsumer.Status.Client.Name, storageConsumer.Name)
+			} else {
+				klog.Errorf("StorageConsumer %q client %q has not reported a CephFS VolumeSnapshotContent count yet, skipping metric",
+					storageConsumer.Name, storageConsumer.Status.Client.Name)
+			}
 		}
 	}
 }
