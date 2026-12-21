@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"strconv"
+	"strings"
 
 	ocsv1 "github.com/red-hat-storage/ocs-operator/api/v4/v1"
 	ocsv1a1 "github.com/red-hat-storage/ocs-operator/api/v4/v1alpha1"
@@ -26,6 +27,9 @@ const (
 	disableInstallPlanAutoApprovalKey = "disableInstallPlanAutoApproval"
 	// disableS3EndpointProxyKey disables deploying the S3 endpoint reverse proxy for the local/internal client
 	disableS3EndpointProxyKey = "disableS3EndpointProxy"
+	// resourceProfileKey passes the StorageCluster resource profile to ocs-client-operator,
+	// which uses it as a fallback when sizing the CSI node plugin
+	resourceProfileKey = "resourceProfile"
 	// cephNetworkAnnotationKey is the annotation key used to store network details used by ceph
 	cniNetworksAnnotationKey = "k8s.v1.cni.cncf.io/networks"
 )
@@ -36,7 +40,7 @@ var _ resourceManager = &storageClient{}
 
 func (s *storageClient) ensureCreated(r *StorageClusterReconciler, storagecluster *ocsv1.StorageCluster) (reconcile.Result, error) {
 
-	if err := s.updateClientConfigMap(r, storagecluster.Namespace); err != nil {
+	if err := s.updateClientConfigMap(r, storagecluster); err != nil {
 		return reconcile.Result{}, err
 	}
 
@@ -124,10 +128,10 @@ func (s *storageClient) ensureDeleted(r *StorageClusterReconciler, storagecluste
 	return reconcile.Result{}, nil
 }
 
-func (s *storageClient) updateClientConfigMap(r *StorageClusterReconciler, namespace string) error {
+func (s *storageClient) updateClientConfigMap(r *StorageClusterReconciler, storagecluster *ocsv1.StorageCluster) error {
 	clientConfig := &corev1.ConfigMap{}
 	clientConfig.Name = ocsClientConfigMapName
-	clientConfig.Namespace = namespace
+	clientConfig.Namespace = storagecluster.Namespace
 
 	if err := r.Get(r.ctx, client.ObjectKeyFromObject(clientConfig), clientConfig); err != nil {
 		r.Log.Error(err, "failed to get ocs client configmap")
@@ -142,6 +146,11 @@ func (s *storageClient) updateClientConfigMap(r *StorageClusterReconciler, names
 	clientConfig.Data[disableVersionChecksKey] = strconv.FormatBool(true)
 	clientConfig.Data[disableInstallPlanAutoApprovalKey] = strconv.FormatBool(true)
 	clientConfig.Data[disableS3EndpointProxyKey] = strconv.FormatBool(true)
+	if profile := strings.ToLower(storagecluster.Spec.ResourceProfile); profile != "" {
+		clientConfig.Data[resourceProfileKey] = profile
+	} else {
+		delete(clientConfig.Data, resourceProfileKey)
+	}
 
 	if !maps.Equal(clientConfig.Data, existingData) {
 		if err := r.Update(r.ctx, clientConfig); err != nil {
