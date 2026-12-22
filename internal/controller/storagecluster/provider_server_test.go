@@ -32,15 +32,23 @@ import (
 
 func TestOcsProviderServerEnsureCreated(t *testing.T) {
 
-	t.Run("Service is always ClusterIP, a standalone NodePort service is created, and NetworkPolicy is created", func(t *testing.T) {
+	t.Run("Service is always ClusterIP, a standalone NodePort service is created, and NetworkPolicy is created unless the provider was exposed via NodePort", func(t *testing.T) {
 
-		for _, svcType := range []corev1.ServiceType{
-			corev1.ServiceTypeClusterIP,
-			corev1.ServiceTypeNodePort,
-			corev1.ServiceTypeLoadBalancer,
-			"",
+		for _, tc := range []struct {
+			svcType      corev1.ServiceType
+			hostNetwork  bool
+			expectPolicy bool
+		}{
+			{svcType: corev1.ServiceTypeClusterIP, expectPolicy: true},
+			{svcType: "", expectPolicy: true},
+			{svcType: corev1.ServiceTypeNodePort, expectPolicy: false},
+			{svcType: corev1.ServiceTypeLoadBalancer, expectPolicy: true},
+			{svcType: "", hostNetwork: true, expectPolicy: false},
+			{svcType: corev1.ServiceTypeClusterIP, hostNetwork: true, expectPolicy: true},
+			{svcType: corev1.ServiceTypeLoadBalancer, hostNetwork: true, expectPolicy: true},
 		} {
-			r, instance := createSetupForOcsProviderTest(t, svcType)
+			r, instance := createSetupForOcsProviderTest(t, tc.svcType)
+			instance.Spec.HostNetwork = tc.hostNetwork
 
 			obj := &ocsProviderServer{&ocstlsv1.TLSProfile{}}
 			res, err := obj.ensureCreated(r, instance)
@@ -83,12 +91,66 @@ func TestOcsProviderServerEnsureCreated(t *testing.T) {
 			expectedNodePortService := GetProviderAPIServerNodePortService(instance)
 			assert.Equal(t, expectedNodePortService.Spec, nodePortService.Spec)
 
+			route := &routev1.Route{}
+			route.Name = ocsProviderServerName
+			assert.NoError(t, r.Get(context.TODO(), client.ObjectKeyFromObject(route), route))
+			assert.Equal(t, routev1.TLSTerminationPassthrough, route.Spec.TLS.Termination)
+			assert.Equal(t, ocsProviderServerName, route.Spec.To.Name)
+			assert.Equal(t, "ocs-provider.apps.example.com:443", instance.Status.StorageProviderEndpoint)
+
 			networkPolicy := &networkingv1.NetworkPolicy{}
 			networkPolicy.Name = ocsProviderServerName
-			assert.NoError(t, r.Get(context.TODO(), client.ObjectKeyFromObject(networkPolicy), networkPolicy))
-			expectedNetworkPolicy := getProviderAPIServerNetworkPolicy(instance)
-			assert.Equal(t, expectedNetworkPolicy.Spec, networkPolicy.Spec)
+			err = r.Get(context.TODO(), client.ObjectKeyFromObject(networkPolicy), networkPolicy)
+			if tc.expectPolicy {
+				assert.NoError(t, err, "svcType=%q hostNetwork=%v", tc.svcType, tc.hostNetwork)
+				expectedNetworkPolicy := getProviderAPIServerNetworkPolicy(instance)
+				assert.Equal(t, expectedNetworkPolicy.Spec, networkPolicy.Spec)
+			} else {
+				assert.True(t, errors.IsNotFound(err), "svcType=%q hostNetwork=%v", tc.svcType, tc.hostNetwork)
+			}
 		}
+	})
+
+	t.Run("Existing NetworkPolicy is deleted when the provider was exposed via hostNetwork NodePort", func(t *testing.T) {
+
+		r, instance := createSetupForOcsProviderTest(t, "")
+		instance.Spec.HostNetwork = true
+
+		existing := getProviderAPIServerNetworkPolicy(instance)
+		assert.NoError(t, r.Create(context.TODO(), existing))
+
+		obj := &ocsProviderServer{&ocstlsv1.TLSProfile{}}
+		res, err := obj.createNetworkPolicy(r, instance)
+		assert.NoError(t, err)
+		assert.True(t, res.IsZero())
+
+		networkPolicy := &networkingv1.NetworkPolicy{}
+		networkPolicy.Name = ocsProviderServerName
+		networkPolicy.Namespace = instance.Namespace
+		assert.True(t, errors.IsNotFound(r.Get(context.TODO(), client.ObjectKeyFromObject(networkPolicy), networkPolicy)))
+	})
+
+	t.Run("NetworkPolicy is not created when StorageClusterPeer exists", func(t *testing.T) {
+
+		r, instance := createSetupForOcsProviderTest(t, "")
+
+		peer := &ocsv1.StorageClusterPeer{
+			ObjectMeta: metav1.ObjectMeta{
+				Name:      "test-peer",
+				Namespace: instance.Namespace,
+			},
+		}
+		assert.NoError(t, r.Create(context.TODO(), peer))
+
+		obj := &ocsProviderServer{&ocstlsv1.TLSProfile{}}
+		res, err := obj.createNetworkPolicy(r, instance)
+		assert.NoError(t, err)
+		assert.True(t, res.IsZero())
+
+		networkPolicy := &networkingv1.NetworkPolicy{}
+		networkPolicy.Name = ocsProviderServerName
+		networkPolicy.Namespace = instance.Namespace
+		assert.True(t, errors.IsNotFound(r.Get(context.TODO(), client.ObjectKeyFromObject(networkPolicy), networkPolicy)))
 	})
 
 }
