@@ -10,6 +10,7 @@ import (
 
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
+	"k8s.io/utils/ptr"
 	ctrlcache "sigs.k8s.io/controller-runtime/pkg/cache"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -98,8 +99,15 @@ func (c *ocsConsumerManager) UpdateConsumerStatus(ctx context.Context, id string
 	}
 	fillStorageClientInfo(&consumerObj.Status, status)
 	consumerObj.Status.Client.StorageQuotaUtilizationRatio = status.GetStorageQuotaUtilizationRatio()
-	consumerObj.Status.Client.CephFsPvCount = status.GetCephFsPVCount()
-	consumerObj.Status.Client.CephFsVolumeSnapshotContentCount = status.GetCephFsVolumeSnapshotContentCount()
+	// Only overwrite the counts when the client actually reported them this cycle.
+	// A client that skipped reporting (eg. a failed local scrape) must not stomp
+	// the last known-good count with a false zero.
+	if status.HasCephFsPVCount() {
+		consumerObj.Status.Client.CephFsPvCount = ptr.To(status.GetCephFsPVCount())
+	}
+	if status.HasCephFsVolumeSnapshotContentCount() {
+		consumerObj.Status.Client.CephFsVolumeSnapshotContentCount = ptr.To(status.GetCephFsVolumeSnapshotContentCount())
+	}
 
 	if err := c.client.Status().Update(ctx, consumerObj); err != nil {
 		return fmt.Errorf("failed to patch Status for StorageConsumer %v: %v", consumerObj.Name, err)

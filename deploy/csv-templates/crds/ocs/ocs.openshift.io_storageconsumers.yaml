@@ -313,13 +313,17 @@ spec:
                 nullable: true
                 properties:
                   cephFsPvCount:
-                    description: CephFsPvCount is the number of CephFS PVs on the
-                      connected client
+                    description: |-
+                      CephFsPvCount is the number of CephFS PVs on the connected client.
+                      Nil means the client has not yet reported a count, as distinct from a
+                      reported count of zero.
                     format: int32
                     type: integer
                   cephFsVolumeSnapshotContentCount:
-                    description: CephFsVolumeSnapshotContentCount is the number of
-                      CephFS VolumeSnapshotContents on the connected client
+                    description: |-
+                      CephFsVolumeSnapshotContentCount is the number of CephFS VolumeSnapshotContents on the connected client.
+                      Nil means the client has not yet reported a count, as distinct from a
+                      reported count of zero.
                     format: int32
                     type: integer
                   clientId:

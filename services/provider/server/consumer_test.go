@@ -319,6 +319,68 @@ func TestUpdateConsumerStatus(t *testing.T) {
 	}
 }
 
+func TestUpdateConsumerStatusPreservesCephFsCountsWhenNotReported(t *testing.T) {
+	existingCephFsPvCount := uint32(5)
+	existingCephFsVscCount := uint32(2)
+	consumer := &ocsv1a1.StorageConsumer{
+		ObjectMeta: metav1.ObjectMeta{
+			Name:      "test-consumer",
+			Namespace: testNamespace,
+			UID:       "test-uid-123",
+		},
+		Status: ocsv1a1.StorageConsumerStatus{
+			Client: &ocsv1a1.ClientStatus{
+				ID:                               "client-456",
+				CephFsPvCount:                    &existingCephFsPvCount,
+				CephFsVolumeSnapshotContentCount: &existingCephFsVscCount,
+			},
+		},
+	}
+
+	scheme, err := newScheme()
+	assert.NoError(t, err)
+
+	fakeClient := fake.NewClientBuilder().
+		WithScheme(scheme).
+		WithStatusSubresource(&ocsv1a1.StorageConsumer{}).
+		WithObjects(consumer).
+		WithIndex(&ocsv1a1.StorageConsumer{}, util.ObjectUidIndexName, util.ObjectUidIndexFieldFunc).
+		Build()
+	testConsumerManager := createTestConsumerManager(fakeClient)
+
+	// Simulate a client heartbeat that failed to collect the CephFS counts this
+	// cycle, ie. SetCephFsPVCount/SetCephFsVolumeSnapshotContentCount are never called.
+	status := providerClient.NewStorageClientStatus()
+	status.SetClientID("client-456")
+
+	err = testConsumerManager.UpdateConsumerStatus(context.TODO(), "test-uid-123", status)
+	assert.NoError(t, err)
+
+	updated, err := testConsumerManager.GetByName(context.TODO(), "test-consumer")
+	assert.NoError(t, err)
+	if assert.NotNil(t, updated.Status.Client.CephFsPvCount) {
+		assert.Equal(t, existingCephFsPvCount, *updated.Status.Client.CephFsPvCount)
+	}
+	if assert.NotNil(t, updated.Status.Client.CephFsVolumeSnapshotContentCount) {
+		assert.Equal(t, existingCephFsVscCount, *updated.Status.Client.CephFsVolumeSnapshotContentCount)
+	}
+
+	// A heartbeat that does report the counts should still update them.
+	status.SetCephFsPVCount(9)
+	status.SetCephFsVolumeSnapshotContentCount(3)
+	err = testConsumerManager.UpdateConsumerStatus(context.TODO(), "test-uid-123", status)
+	assert.NoError(t, err)
+
+	updated, err = testConsumerManager.GetByName(context.TODO(), "test-consumer")
+	assert.NoError(t, err)
+	if assert.NotNil(t, updated.Status.Client.CephFsPvCount) {
+		assert.Equal(t, uint32(9), *updated.Status.Client.CephFsPvCount)
+	}
+	if assert.NotNil(t, updated.Status.Client.CephFsVolumeSnapshotContentCount) {
+		assert.Equal(t, uint32(3), *updated.Status.Client.CephFsVolumeSnapshotContentCount)
+	}
+}
+
 func TestAddAnnotation(t *testing.T) {
 	tests := []struct {
 		name         string
