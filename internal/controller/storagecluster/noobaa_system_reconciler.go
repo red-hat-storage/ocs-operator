@@ -197,6 +197,8 @@ func (r *StorageClusterReconciler) setNooBaaDesiredState(nb *nbv1.NooBaa, sc *oc
 	}
 
 	nb.Spec.Image = &r.images.NooBaaCore
+	// Opt in to dedicated BG; noobaa-operator still gates on coreReadyOnActualImage.
+	nb.Spec.EnableDedicatedBgWorkers = true
 
 	// Endpoint count defaults come from the performance profile unless overridden via MultiCloudGateway.Endpoints.
 	nb.Spec.Endpoints = &nbv1.EndpointsSpec{

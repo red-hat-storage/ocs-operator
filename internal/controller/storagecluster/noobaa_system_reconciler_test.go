@@ -387,6 +387,8 @@ func TestSetNooBaaDesiredState(t *testing.T) {
 		if c.envCore != "" {
 			assert.Equalf(t, *noobaa.Spec.Image, c.envCore, "[%s] core envVar not applied to noobaa spec", c.label)
 		}
+		assert.Truef(t, noobaa.Spec.EnableDedicatedBgWorkers,
+			"[%s] expected enableDedicatedBgWorkers to be true", c.label)
 		if c.envDB != "" {
 			assert.Equalf(t, *noobaa.Spec.DBSpec.DBImage, c.envDB, "[%s] db envVar not applied to noobaa spec", c.label)
 		}

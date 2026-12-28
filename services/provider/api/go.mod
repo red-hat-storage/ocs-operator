@@ -3,7 +3,7 @@ module github.com/red-hat-storage/ocs-operator/services/provider/api/v4
 go 1.26.10
 
 require (
-	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261216141755-71ba9d3712d7
+	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261217165058-d3f081281e7f
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
 	k8s.io/apimachinery v0.37.4

@@ -25,7 +25,7 @@ require (
 	github.com/ceph/go-ceph v0.42.1
 	github.com/go-logr/zapr v1.3.0
 	github.com/kube-object-storage/lib-bucket-provisioner v0.0.0-20260420161730-5164e3746489
-	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261216141755-71ba9d3712d7
+	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261217165058-d3f081281e7f
 	github.com/oklog/run v1.2.0
 	github.com/operator-framework/api v0.45.0
 	github.com/prometheus-operator/prometheus-operator/pkg/apis/monitoring v0.95.2

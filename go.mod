@@ -19,7 +19,7 @@ require (
 	github.com/google/uuid v1.6.0
 	github.com/k8snetworkplumbingwg/network-attachment-definition-client v1.7.7
 	github.com/kubernetes-csi/external-snapshotter/client/v8 v8.7.0
-	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261216141755-71ba9d3712d7
+	github.com/noobaa/noobaa-operator/v5 v5.0.0-20261217165058-d3f081281e7f
 	github.com/onsi/ginkgo/v2 v2.33.1
 	github.com/onsi/gomega v1.45.0
 	github.com/openshift/api v0.0.0-20261215204011-22fdc63c3a3e
