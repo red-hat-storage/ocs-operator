@@ -4,6 +4,9 @@ import (
 	"testing"
 
 	rookCephv1 "github.com/rook/rook/pkg/apis/ceph.rook.io/v1"
+	"github.com/stretchr/testify/assert"
+	corev1 "k8s.io/api/core/v1"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
 func Test_getCephNetworkAnnotationValue(t *testing.T) {
@@ -48,4 +51,31 @@ func Test_getCephNetworkAnnotationValue(t *testing.T) {
 			}
 		})
 	}
+}
+
+func Test_updateClientConfigMapResourceProfile(t *testing.T) {
+	// the fake reconciler already has the client operator ConfigMap
+	r := createFakeStorageClusterReconciler(t)
+	sc := mockStorageCluster.DeepCopy()
+	clientConfig := &corev1.ConfigMap{}
+	clientConfig.Name = ocsClientConfigMapName
+	clientConfig.Namespace = sc.Namespace
+
+	getProfile := func() (string, bool) {
+		cm := &corev1.ConfigMap{}
+		assert.NoError(t, r.Get(r.ctx, client.ObjectKeyFromObject(clientConfig), cm))
+		profile, ok := cm.Data[resourceProfileKey]
+		return profile, ok
+	}
+
+	sc.Spec.ResourceProfile = "Performance"
+	assert.NoError(t, (&storageClient{}).updateClientConfigMap(r, sc))
+	profile, ok := getProfile()
+	assert.True(t, ok)
+	assert.Equal(t, "performance", profile)
+
+	sc.Spec.ResourceProfile = ""
+	assert.NoError(t, (&storageClient{}).updateClientConfigMap(r, sc))
+	_, ok = getProfile()
+	assert.False(t, ok)
 }
