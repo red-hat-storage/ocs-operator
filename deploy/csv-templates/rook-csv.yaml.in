@@ -2723,7 +2723,7 @@ spec:
                       - operator
                     env:
                       - name: ROOK_CURRENT_NAMESPACE_ONLY
-                        value: "false"
+                        value: "true"
                       - name: ROOK_HOSTPATH_REQUIRES_PRIVILEGED
                         value: "true"
                       - name: DISCOVER_DAEMON_UDEV_BLACKLIST
