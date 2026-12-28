@@ -126,6 +126,32 @@ func (o *ocsProviderServer) createNetworkPolicy(r *StorageClusterReconciler, ins
 	networkPolicy.Name = ocsProviderServerName
 	networkPolicy.Namespace = instance.Namespace
 
+	if err := r.Get(r.ctx, client.ObjectKeyFromObject(networkPolicy), networkPolicy); client.IgnoreNotFound(err) != nil {
+		r.Log.Error(err, "Failed to get networkpolicy", "Name", networkPolicy.Name)
+		return reconcile.Result{}, err
+	}
+
+	// Cross-cluster DR traffic via Submariner/Globalnet cannot match any
+	// namespaceSelector, so the NetworkPolicy must not exist when a peer is present.
+	hasPeers, err := hasStorageClusterPeers(r, instance.Namespace)
+	if err != nil {
+		r.Log.Error(err, "Failed to list StorageClusterPeer resources")
+		return reconcile.Result{}, err
+	}
+
+	legacyNodePort := instance.Spec.ProviderAPIServerServiceType == corev1.ServiceTypeNodePort ||
+		(instance.Spec.ProviderAPIServerServiceType == "" && instance.Spec.HostNetwork)
+
+	if legacyNodePort || hasPeers {
+		if networkPolicy.UID != "" {
+			if err := r.Delete(r.ctx, networkPolicy); err != nil {
+				r.Log.Error(err, "Failed to delete networkpolicy", "Name", networkPolicy.Name)
+				return reconcile.Result{}, err
+			}
+		}
+		return reconcile.Result{}, nil
+	}
+
 	desiredNetworkPolicy := getProviderAPIServerNetworkPolicy(instance)
 
 	if _, err := controllerutil.CreateOrUpdate(r.ctx, r.Client, networkPolicy, func() error {
@@ -137,6 +163,15 @@ func (o *ocsProviderServer) createNetworkPolicy(r *StorageClusterReconciler, ins
 	}
 
 	return reconcile.Result{}, nil
+}
+
+func hasStorageClusterPeers(r *StorageClusterReconciler, namespace string) (bool, error) {
+	peerList := &metav1.PartialObjectMetadataList{}
+	peerList.SetGroupVersionKind(ocsv1.GroupVersion.WithKind("StorageClusterPeerList"))
+	if err := r.List(r.ctx, peerList, client.InNamespace(namespace), client.Limit(1)); err != nil {
+		return false, err
+	}
+	return len(peerList.Items) > 0, nil
 }
 
 func (o *ocsProviderServer) ensureDeleted(r *StorageClusterReconciler, instance *ocsv1.StorageCluster) (reconcile.Result, error) {
